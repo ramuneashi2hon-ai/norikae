@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>最安乗換案内</title>
+<meta name="claude:search" content="駅名や地名を入力し、日時や条件を選んで経路を調べる乗換案内のページです。緑の見出し、入力欄、オレンジの検索ボタンがある画面です。">
+<style>
+:root{color-scheme:light;--g:#5da46a;--dg:#376b41;--o:#e48a37;--bl:#2b63ad;--bg:#f4f4f4;--line:#d8d8d8;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}
+body{overflow-x:hidden;margin:0;background:#fff;color:#333;font:17px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif}
+main{max-width:1060px;margin:auto;padding:12px 16px}
+header{display:flex;align-items:center;gap:12px;border-bottom:8px solid var(--dg);padding-bottom:6px}
+h1{margin:0;font-size:clamp(26px,5vw,36px);color:var(--dg);flex:1}
+a,.link{color:var(--bl);background:none;border:0;font:inherit;padding:0;cursor:pointer}
+form{background:var(--bg);margin-top:18px;padding:16px}
+.ends{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.box{display:flex;flex:1 1 260px;border:3px solid var(--g);background:#fff}
+.box b{background:var(--g);color:#fff;font-size:28px;padding:10px 16px;white-space:nowrap}
+.box input{flex:1;min-width:0;border:0;font-size:20px;padding:0 10px}
+.box input:focus{background:#ecf3fd}
+#swap{font-size:34px;border:0;background:none;color:#777;margin:auto;cursor:pointer}
+.via{display:flex;max-width:470px;margin:14px auto 0;border:2px solid var(--line);background:#fff}
+.via b{background:#d0e3cd;font-weight:400;padding:10px 14px;white-space:nowrap}
+.via input{flex:1;min-width:0;border:0;font-size:17px;padding:0 10px}
+#add{border:0;font-size:28px;width:48px;color:#666}
+.sec{display:flex;gap:16px;border-top:2px solid var(--line);padding:16px 0;margin-top:16px}
+.sec~.sec{margin-top:0}
+.tag{align-self:flex-start;background:#ddd;font-weight:700;width:76px;flex:none;padding:6px 18px 6px 12px;clip-path:polygon(0 0,75% 0,100% 50%,75% 100%,0 100%)}
+.items{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+select{font:inherit;border:0;border-radius:22px;background:#e9e9ea;padding:7px 12px;min-height:44px;color:#000}
+input[type=radio],input[type=checkbox]{width:22px;height:22px;vertical-align:-5px;accent-color:#3b82f6}
+.cal{position:relative;font-size:26px}
+.cal input{position:absolute;inset:0;opacity:0;width:100%}
+.break{flex-basis:100%;height:0}
+#go{display:block;margin:16px auto;width:min(390px,100%);background:var(--o);border:0;border-bottom:4px solid #e2652c;color:#fff;font-size:34px;font-weight:700;padding:10px;cursor:pointer}
+#msg{min-height:1.5em;text-align:center;color:#c0392b;font-size:15px}
+.res{border:2px solid var(--line);margin-top:12px}
+.sum{background:var(--bg);padding:12px 16px;border-bottom:4px solid var(--dg)}
+.sum strong{font-size:24px}
+.badge{display:inline-block;background:var(--o);color:#fff;font-size:14px;border-radius:4px;padding:0 6px;margin-right:4px}
+ol{list-style:none;margin:0;padding:14px 16px}
+li{display:flex;gap:14px}
+time{width:96px;flex:none;text-align:right;font-weight:700}
+time small{display:block;font-weight:400;color:#777}
+.st{font-size:20px;font-weight:700}
+.leg span{border-left:8px solid var(--g);padding:14px}
+.leg.sea span{border-color:#2f86d8}
+</style></head><body>
+<main>
+<header><svg width="40" height="48" viewBox="0 0 40 48" fill="none" stroke="#376b41" stroke-width="4" aria-hidden="true"><rect x="4" y="3" width="32" height="34" rx="9"/><path d="M5 20h30M12 29h2M26 29h2M12 38l-7 8M28 38l7 8"/></svg>
+<h1>最安乗換案内</h1><button class="link" data-m="駅の登録は現在準備中です。">駅の登録</button></header>
+<form id="f" autocomplete="off">
+<div class="ends">
+<label class="box"><b>出発</b><input id="from" list="list" placeholder="駅名・地名"></label>
+<button type="button" id="swap" aria-label="出発と到着を入れ替え">⇄</button>
+<label class="box"><b>到着</b><input id="to" list="list" placeholder="駅名・地名"></label>
+</div>
+<div id="vias"><div class="via"><b>経由1</b><input class="v" list="list" placeholder="駅名・地名"><button type="button" id="add" aria-label="経由駅を追加">＋</button></div></div>
+<datalist id="list"></datalist>
+<div class="sec"><div class="tag">日時</div><div class="items">
+<select id="y" aria-label="年"></select><select id="mo" aria-label="月"></select><select id="d" aria-label="日"></select>
+<label class="cal">📅<input type="date" id="cal" aria-label="カレンダー"></label>
+<select id="h" aria-label="時"></select><select id="mi" aria-label="分"></select>
+<button type="button" class="link" id="now">◷ 現在時刻を指定</button><i class="break"></i>
+<label><input type="radio" name="t" value="dep" checked> 出発</label><label><input type="radio" name="t" value="arr"> 到着</label><label><input type="radio" name="t" value="first"> 始発</label><label><input type="radio" name="t" value="last"> 終電</label><label><input type="radio" name="t" value="none"> 指定なし</label>
+</div></div>
+<div class="sec"><div class="tag">運賃</div><div class="items">
+<label>種別 <select><option>ICカード（全国共通）優先</option><option>きっぷ優先</option></select></label>
+<label>座席 <select><option>自由席優先</option><option>指定席優先</option><option>グリーン車優先</option></select></label>
+<span>定期区間 <button type="button" class="link" data-m="定期区間の登録は現在準備中です。">登録する</button></span>
+</div></div>
+<div class="sec"><div class="tag">条件</div><div class="items">
+<label>歩く速度 <select id="sp"><option value="6">急いで</option><option value="5">少し急いで</option><option value="3.5" selected>少しゆっくり</option><option value="3">ゆっくり</option></select></label>
+<label>表示順序 <select><option>到着が早い順</option><option>料金が安い順</option><option>乗り換え回数順</option></select></label>
+</div></div>
+<div class="sec"><div class="tag">手段</div><div class="items" id="ways"></div></div>
+<button id="go">検索</button>
+<div id="msg" aria-live="polite"></div>
+</form>
+<section id="out" aria-live="polite"></section>
+</main>
+<script>
+// 陸地ごとの「駅名,緯度,経度」
+const DATA={
+H:"盛岡,39.701,141.136;上盛岡,39.715,141.147;山岸,39.721,141.175;上米内,39.737,141.201;区界,39.652,141.352;川内,39.605,141.513;陸中川井,39.597,141.679;茂市,39.652,141.823;千徳,39.640,141.916;宮古,39.640,141.946;滝沢,39.780,141.121;渋民,39.854,141.168;好摩,39.863,141.175;花巻,39.404,141.107;新花巻,39.406,141.173;北上,39.286,141.113;一ノ関,38.926,141.138;釜石,39.274,141.873;二戸,40.261,141.284;八戸,40.509,141.431;新青森,40.828,140.694;青森,40.829,140.735;弘前,40.599,140.485;秋田,39.717,140.130;大曲,39.463,140.480;田沢湖,39.701,140.722;山形,38.249,140.328;仙台,38.260,140.882;福島,37.754,140.460;郡山,37.398,140.388;新潟,37.912,139.062;長野,36.643,138.189;富山,36.701,137.213;金沢,36.578,136.648;福井,36.062,136.223;水戸,36.371,140.476;宇都宮,36.559,139.898;高崎,36.323,139.013;大宮,35.906,139.624;千葉,35.613,140.113;東京,35.681,139.767;上野,35.714,139.777;新宿,35.690,139.700;渋谷,35.658,139.702;池袋,35.730,139.711;品川,35.628,139.739;秋葉原,35.698,139.773;横浜,35.466,139.622;新横浜,35.507,139.617;小田原,35.256,139.155;熱海,35.104,139.078;静岡,34.972,138.389;浜松,34.704,137.735;名古屋,35.171,136.882;岐阜,35.409,136.756;津,34.734,136.510;京都,34.986,135.759;大阪,34.702,135.496;新大阪,34.733,135.500;天王寺,34.646,135.514;奈良,34.681,135.820;和歌山,34.232,135.191;三ノ宮,34.695,135.195;新神戸,34.706,135.196;姫路,34.827,134.690;岡山,34.666,133.918;広島,34.398,132.475;新山口,34.094,131.396;下関,33.951,130.922;鳥取,35.494,134.226;松江,35.464,133.064;出雲市,35.361,132.757",
+K:"札幌,43.069,141.351;新千歳空港,42.787,141.681;小樽,43.198,140.994;旭川,43.763,142.358;帯広,42.918,143.203;釧路,42.990,144.382;網走,44.020,144.254;稚内,45.417,141.677;函館,41.774,140.726;新函館北斗,41.905,140.649",
+S:"高松,34.351,134.047;徳島,34.074,134.551;高知,33.567,133.543;松山,33.840,132.751",
+Q:"小倉,33.887,130.883;博多,33.590,130.421;佐賀,33.264,130.297;長崎,32.752,129.870;熊本,32.790,130.689;大分,33.233,131.606;宮崎,31.916,131.432;鹿児島中央,31.584,130.541",
+O:"那覇空港,26.206,127.652;県庁前,26.214,127.679;首里,26.219,127.725"};
+const PLACES={
+H:"岩手県庁,39.704,141.153;盛岡城跡公園,39.700,141.150;中津川,39.701,141.158;開運橋,39.701,141.140;盛岡市動物公園,39.690,141.182;岩手山,39.853,141.001;小岩井農場,39.758,141.006;雫石,39.696,140.976;八幡平,39.958,140.854;安比高原,40.002,140.954;浄土ヶ浜,39.651,141.979;龍泉洞,39.857,141.797;久慈,40.190,141.776;遠野,39.329,141.533;中尊寺,39.001,141.100;平泉,38.987,141.114;大船渡,39.082,141.709;陸前高田,39.015,141.629;奥州,39.144,141.139;十和田湖,40.466,140.878;松島,38.369,141.064;日光,36.720,139.698;軽井沢,36.343,138.635;成田空港,35.772,140.393;羽田空港,35.549,139.780;東京タワー,35.659,139.745;東京スカイツリー,35.710,139.811;浅草,35.715,139.797;東京ディズニーランド,35.633,139.880;鎌倉,35.319,139.550;富士山,35.361,138.727;名古屋城,35.185,136.899;伊勢神宮,34.455,136.726;清水寺,34.995,135.785;金閣寺,35.039,135.729;大阪城,34.687,135.526;USJ,34.665,135.432;出雲大社,35.402,132.685;厳島神社,34.296,132.320;原爆ドーム,34.396,132.453",
+K:"五稜郭,41.797,140.757;富良野,43.342,142.383;知床,44.072,144.993;宗谷岬,45.523,141.937;登別温泉,42.497,141.146",
+S:"道後温泉,33.852,132.786;鳴門,34.172,134.609;室戸岬,33.242,134.176",
+Q:"太宰府天満宮,33.521,130.535;阿蘇山,32.884,131.104;別府,33.280,131.501;桜島,31.593,130.657",
+O:"首里城,26.217,127.719;美ら海水族館,26.694,127.878;国際通り,26.215,127.687"};
+const P={};
+for(const D of [DATA,PLACES])for(const l in D)for(const s of D[l].split(";")){const [n,a,o]=s.split(",");P[n]=[+a,+o,l]}
+const C=[["H","大間崎",41.545,140.912,"K","汐首岬",41.711,140.967],["H","児島の海岸",34.435,133.808,"S","坂出の海岸",34.350,133.850],["H","下関の海岸",33.958,130.945,"Q","門司の海岸",33.946,130.962],["Q","佐多岬",30.994,130.661,"O","辺戸岬",26.872,128.265]];
+const $=id=>document.getElementById(id);
+for(const n in P)$("list").append(new Option(n));
+const fill=(id,a,b,u)=>{for(let i=a;i<=b;i++)$(id).add(new Option(i+u,i))};
+fill("y",2026,2028,"年");fill("mo",1,12,"月");fill("d",1,31,"日");fill("h",0,23,"時");fill("mi",0,59,"分");
+const setDay=(y,m,d)=>{$("y").value=y;$("mo").value=m;$("d").value=d};
+const setNow=()=>{const n=new Date();setDay(n.getFullYear(),n.getMonth()+1,n.getDate());$("h").value=n.getHours();$("mi").value=n.getMinutes()};
+setNow();$("now").onclick=setNow;
+$("cal").onchange=()=>{if($("cal").value)setDay(...$("cal").value.split("-").map(Number))};
+for(const w of["空路","新幹線","有料特急","高速バス","路線/連絡バス","フェリー"])$("ways").insertAdjacentHTML("beforeend",`<label><input type="checkbox" checked> ${w}</label>`);
+$("swap").onclick=()=>{[$("from").value,$("to").value]=[$("to").value,$("from").value]};
+$("add").onclick=()=>{const n=document.querySelectorAll(".v").length+1;if(n>3)return;$("vias").insertAdjacentHTML("beforeend",`<div class="via"><b>経由${n}</b><input class="v" list="list" placeholder="駅名・地名"></div>`)};
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{$("msg").textContent=b.dataset.m;$("msg").scrollIntoView({block:"center"})});
+const km=(a,b)=>{const r=Math.PI/180,s=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 12742*Math.asin(Math.sqrt(s))};
+function route(a,b,walk){
+  let best;const goal=P[b];
+  (function go(land,pos,legs,time,seen){
+    if(land===goal[2]){const d=km(pos,goal)*1.25,t=time+d/walk;if(!best||t<best.time)best={time:t,legs:[...legs,{d,h:d/walk,to:b}]}}
+    for(const c of C){const x=[c[0],c[1],[c[2],c[3]]],y=[c[4],c[5],[c[6],c[7]]];
+      for(const [u,v] of [[x,y],[y,x]]){
+        if(u[0]!==land||seen.includes(v[0]))continue;
+        const d=km(pos,u[2])*1.25,s=km(u[2],v[2]);
+        go(v[0],v[2],[...legs,{d,h:d/walk,to:u[1]},{d:s,h:s/2,to:v[1],sea:true}],time+d/walk+s/2,[...seen,v[0]]);
+      }}
+  })(P[a][2],P[a],[],0,[P[a][2]]);
+  return best;
+}
+const PREF={北海道:"札幌",青森県:"青森",岩手県:"盛岡",宮城県:"仙台",秋田県:"秋田",山形県:"山形",福島県:"福島",茨城県:"水戸",栃木県:"宇都宮",群馬県:"高崎",埼玉県:"大宮",千葉県:"千葉",東京都:"東京",神奈川県:"横浜",新潟県:"新潟",富山県:"富山",石川県:"金沢",福井県:"福井",長野県:"長野",岐阜県:"岐阜",静岡県:"静岡",愛知県:"名古屋",三重県:"津",京都府:"京都",大阪府:"大阪",兵庫県:"三ノ宮",奈良県:"奈良",和歌山県:"和歌山",鳥取県:"鳥取",島根県:"松江",岡山県:"岡山",広島県:"広島",山口県:"新山口",徳島県:"徳島",香川県:"高松",愛媛県:"松山",高知県:"高知",福岡県:"博多",佐賀県:"佐賀",長崎県:"長崎",熊本県:"熊本",大分県:"大分",宮崎県:"宮崎",鹿児島県:"鹿児島中央",沖縄県:"県庁前"};
+for(const k in PREF){P[k]=P[PREF[k]];$("list").append(new Option(k))}
+const find=s=>{s=s.trim();for(const t of [s,s.replace(/(駅|市|町|村)$/,""),s+"県"])if(Object.hasOwn(P,t))return t;return null};
+const num=n=>n<10?n.toFixed(1):Math.round(n).toLocaleString();
+const dur=h=>{const m=Math.max(1,Math.round(h*60)),d=Math.floor(m/1440),r=Math.floor(m%1440/60);return(d?d+"日":"")+(r?r+"時間":"")+m%60+"分"};
+const clock=t=>{const d=new Date(t);return`${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}<small>${d.getMonth()+1}月${d.getDate()}日</small>`};
+const show=()=>{const r=location.hash==="#result"&&!!$("out").innerHTML;$("f").hidden=r;$("out").hidden=!r;scrollTo(0,0)};
+addEventListener("hashchange",show);show();
+// 一覧にない地名は国土地理院の地名検索で調べる
+async function lookup(q){
+  if(!q)return null;
+  try{
+    const a=await(await fetch("https://msearch.gsi.go.jp/address-search/AddressSearch?q="+encodeURIComponent(q))).json();
+    const hit=a.find(x=>x.properties.title===q)||a.find(x=>x.properties.title.includes(q))||a[0];
+    if(!hit)return null;
+    const [lon,lat]=hit.geometry.coordinates,pos=[lat,lon];
+    // 陸地は、いちばん近い登録地点から判定(小さな島は誤る場合あり)
+    const near=Object.values(P).reduce((m,v)=>km(pos,v)<km(pos,m)?v:m);
+    P[q]=[lat,lon,near[2]];return q;
+  }catch{return null}
+}
+const esc=t=>t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+// 右へスワイプして戻る
+let sx=null,sy,dx=0;
+const out=$("out");
+out.style.touchAction="pan-y";
+const reset=()=>{sx=null;dx=0;out.style.transform=""};
+out.addEventListener("touchstart",e=>{
+  reset();const t=e.touches[0];
+  // Safari単体で開いた画面の左端は、ブラウザ標準の戻る操作に任せる
+  if(e.touches.length>1||(window===top&&t.clientX<30))return;
+  sx=t.clientX;sy=t.clientY;out.style.transition="";
+},{passive:true});
+out.addEventListener("touchmove",e=>{
+  if(sx===null)return;
+  if(e.touches.length>1)return reset();
+  const x=e.touches[0].clientX-sx,y=e.touches[0].clientY-sy;
+  if(!dx&&Math.abs(y)>Math.max(10,x)){sx=null;return}
+  if(x>10){dx=x;out.style.transform=`translateX(${x}px)`}else if(dx){dx=0;out.style.transform=""}
+},{passive:true});
+out.addEventListener("touchend",()=>{
+  if(sx===null)return;
+  const back=dx>Math.min(120,innerWidth*.3);
+  out.style.transition="transform .2s";reset();
+  if(back)history.back();
+});
+out.addEventListener("touchcancel",reset);
+$("f").onsubmit=async e=>{
+  e.preventDefault();$("out").innerHTML="";
+  const raw=[$("from").value,...[...document.querySelectorAll(".v")].map(i=>i.value).filter(v=>v.trim()),$("to").value];
+  $("msg").textContent="検索中…";
+  const stops=await Promise.all(raw.map(v=>find(v)||lookup(v.trim()))),bad=stops.indexOf(null);
+  if(bad>=0){$("msg").textContent=raw[bad].trim()?`「${raw[bad]}」が見つかりません。別の駅名・地名を入力してください。`:"出発と到着の駅名・地名を入力してください。";return}
+  if(stops.some((s,i)=>s===stops[i+1])){$("msg").textContent="同じ場所が続いています。入力を確認してください。";return}
+  $("msg").textContent="";
+  let legs=[],time=0;
+  for(let i=1;i<stops.length;i++){const r=route(stops[i-1],stops[i],+$("sp").value);legs.push(...r.legs);time+=r.time}
+  const type=document.querySelector("[name=t]:checked").value;
+  let base=new Date($("y").value,$("mo").value-1,$("d").value,$("h").value,$("mi").value);
+  if(type==="first")base.setHours(5,0);if(type==="last")base.setHours(23,50);if(type==="none")base=new Date();
+  // ルートごとの陸の移動方法(速さは歩く速度の何倍か)
+  const modes=[["🚶 徒歩",1],["🏃 ダッシュ",3],["🪖 ほふく前進",.25]];
+  const cards=modes.map(([name,x],n)=>{
+    const ls=legs.map(l=>l.sea?l:{...l,h:l.h/x}),total=ls.reduce((a,l)=>a+l.h,0);
+    const start=type==="arr"?+base-total*36e5:+base;
+    let t=start;
+    const rows=ls.map(l=>{t+=l.h*36e5;return`<li class="leg ${l.sea?"sea":""}"><time></time><span>${l.sea?"🏊 泳ぎ":name}　${dur(l.h)}（${num(l.d)}km）</span></li><li><time>${clock(t)}</time><div class="st">${esc(l.to)}</div></li>`}).join("");
+    return`<div class="res"><div class="sum"><div><span class="badge">安</span>ルート${n+1}</div><strong>${dur(total)}　0円</strong><div>乗り換え 0回　距離 ${num(ls.reduce((a,l)=>a+l.d,0))}km</div></div><ol><li><time>${clock(start)}</time><div class="st">${esc(stops[0])}</div></li>${rows}</ol></div>`;
+  }).join("");
+  $("out").innerHTML=`<p><button type="button" class="link" id="back">‹ 検索条件に戻る</button></p>${cards}<p><small>地点検索：国土地理院</small></p>`;
+  $("back").onclick=()=>{history.back()};
+  location.hash="result";show();
+};
+</script></body></html>
